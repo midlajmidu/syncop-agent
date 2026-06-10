@@ -4,6 +4,8 @@ SyncOps Agent is a multi-tenant AI assistant platform powered by **FastAPI**, **
 
 It provides a production-ready conversational agent with RAG document Q&A, Calendly booking, Gmail email composition, weather tools, and persistent multi-turn memory — all running on local Ollama models with no OpenAI dependency.
 
+> **Security:** This repository does not include any `.env` files or API keys. Create your own local `backend/.env` file (never commit it) using the configuration below.
+
 ---
 
 ## Features
@@ -116,41 +118,115 @@ ollama pull nomic-embed-text
 ollama serve
 ```
 
-### Environment Variables
+---
 
-Copy the example file and fill in your values:
+## Environment Configuration
+
+**Do not commit `.env` files to Git.** Create a local file at `backend/.env` with your own values.
+
+### Step 1 — Create the file
 
 ```bash
-cp .env.example .env
+cd backend
+touch .env
 ```
 
+### Step 2 — Add variables
+
+Copy the template below into `backend/.env` and replace placeholder values with your credentials.
+
 ```env
-MONGODB_URI=mongodb://localhost:27017
+# ─── MongoDB ───────────────────────────────────────────────────────────────
+MONGO_URI=mongodb://localhost:27017
 MONGO_DB_NAME=syncops_rag
 
-PINECONE_API_KEY=
-PINECONE_INDEX_NAME=syncops-rag
-
+# ─── Redis ─────────────────────────────────────────────────────────────────
 REDIS_HOST=localhost
 REDIS_PORT=6379
 
-AWS_ACCESS_KEY_ID=
-AWS_SECRET_ACCESS_KEY=
+# ─── JWT Authentication ────────────────────────────────────────────────────
+# Use a long random string in production (e.g. openssl rand -hex 32)
+JWT_SECRET_KEY=your-secret-key-here
 
+# ─── Pinecone (vector search) ────────────────────────────────────────────────
+# Get your API key from https://app.pinecone.io
+# Create an index with dimension 768 and metric cosine (nomic-embed-text)
+PINECONE_API_KEY=your-pinecone-api-key
+PINECONE_INDEX_NAME=syncops-rag
+
+# ─── Ollama (local LLM + embeddings) ───────────────────────────────────────
 OLLAMA_BASE_URL=http://localhost:11434
 OLLAMA_MODEL=qwen:1.7b
 OLLAMA_EMBEDDING_MODEL=nomic-embed-text
 
-CALENDLY_TOKEN=
-CALENDLY_USER_URI=
+# ─── Calendly (booking) ────────────────────────────────────────────────────
+# Personal Access Token from https://calendly.com/integrations/api_webhooks
+CALENDLY_TOKEN=your-calendly-personal-access-token
+CALENDLY_USER_URI=https://api.calendly.com/users/your-user-uuid
 
-EMAIL_ADDRESS=
-EMAIL_APP_PASSWORD=
+# ─── Gmail SMTP (email sending) ────────────────────────────────────────────
+# Use a Google App Password (not your regular Gmail password)
+# https://support.google.com/accounts/answer/185833
+EMAIL_ADDRESS=your-email@gmail.com
+EMAIL_APP_PASSWORD=your-16-char-app-password
 
-JWT_SECRET_KEY=change-me-in-production
+# ─── Weather API ───────────────────────────────────────────────────────────
+# Free key from https://www.weatherapi.com/my/
+WEATHER_API_KEY=your-weatherapi-key
+WEATHER_DEFAULT_CITY=Kochi
+
+# ─── Rate limiting (optional — defaults shown) ─────────────────────────────
+CHAT_REQUESTS_PER_MINUTE=60
+CHAT_TOKENS_PER_MINUTE=60000
+UPLOADS_PER_HOUR=20
+AUTH_REQUESTS_PER_MINUTE=15
+DOC_PROCESS_PER_MINUTE=5
 ```
 
-> **Pinecone note:** Create your index with dimension **768** and metric **cosine** to match `nomic-embed-text`. Re-index documents after switching embedding models.
+### Variable reference
+
+| Variable | Required | Description |
+|----------|----------|-------------|
+| `MONGO_URI` | Yes | MongoDB connection string |
+| `MONGO_DB_NAME` | No | Database name (default: `syncops_rag`) |
+| `REDIS_HOST` | Yes | Redis host for workers / caching |
+| `REDIS_PORT` | No | Redis port (default: `6379`) |
+| `JWT_SECRET_KEY` | Yes | Secret for signing JWT auth tokens |
+| `PINECONE_API_KEY` | Yes | Pinecone API key for vector search |
+| `PINECONE_INDEX_NAME` | No | Pinecone index name (default: `syncops-rag`) |
+| `OLLAMA_BASE_URL` | No | Ollama server URL (default: `http://localhost:11434`) |
+| `OLLAMA_MODEL` | No | Chat model (default: `qwen:1.7b`) |
+| `OLLAMA_EMBEDDING_MODEL` | No | Embedding model (default: `nomic-embed-text`) |
+| `CALENDLY_TOKEN` | For booking | Calendly Personal Access Token |
+| `CALENDLY_USER_URI` | For booking | Your Calendly user API URI |
+| `EMAIL_ADDRESS` | For email | Gmail address used to send mail |
+| `EMAIL_APP_PASSWORD` | For email | Gmail App Password (spaces optional) |
+| `WEATHER_API_KEY` | For weather | WeatherAPI.com API key |
+| `WEATHER_DEFAULT_CITY` | No | Default city when none specified |
+| `CHAT_REQUESTS_PER_MINUTE` | No | Max chat requests per user per minute |
+| `CHAT_TOKENS_PER_MINUTE` | No | Max LLM tokens per user per minute |
+| `UPLOADS_PER_HOUR` | No | Max document uploads per hour |
+| `AUTH_REQUESTS_PER_MINUTE` | No | Max login/register attempts per minute |
+| `DOC_PROCESS_PER_MINUTE` | No | Max document processing jobs per minute |
+
+### Where to get API keys
+
+| Service | URL |
+|---------|-----|
+| Pinecone | https://app.pinecone.io |
+| Calendly | https://calendly.com/integrations/api_webhooks |
+| Gmail App Password | https://support.google.com/accounts/answer/185833 |
+| WeatherAPI | https://www.weatherapi.com/my/ |
+| Ollama | Local — no key required |
+
+### Pinecone index setup
+
+Create your Pinecone index with:
+
+- **Dimensions:** `768` (required for `nomic-embed-text`)
+- **Metric:** `cosine`
+
+Re-upload and re-index documents after changing embedding models.
 
 ---
 
@@ -210,7 +286,6 @@ syncop-agent/
 │   ├── main.py
 │   ├── config.py
 │   ├── requirements.txt
-│   ├── .env.example
 │   ├── routes/
 │   ├── services/
 │   ├── tools/

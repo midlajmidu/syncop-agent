@@ -28,7 +28,7 @@ class Settings:
     CALENDLY_USER_URI: str = os.getenv("CALENDLY_USER_URI", "")
 
     # Weather API Configuration (WeatherAPI.com)
-    WEATHER_API_KEY: str = os.getenv("WEATHER_API_KEY", "cec940cbc8564415b9571036260306")
+    WEATHER_API_KEY: str = os.getenv("WEATHER_API_KEY", "")
     WEATHER_DEFAULT_CITY: str = os.getenv("WEATHER_DEFAULT_CITY", "Kochi")
 
     # Gmail SMTP Configuration
@@ -36,7 +36,7 @@ class Settings:
     EMAIL_APP_PASSWORD: str = os.getenv("EMAIL_APP_PASSWORD", "")
 
     # Pinecone Vector DB Configuration
-    PINECONE_API_KEY: str = os.getenv("PINECONE_API_KEY", "pcsk_6Bt33B_UUrFjLFUKXHdJFAjST7etv4xwxPAHJ2W59UjYN8QmH4Lfegm3infHkZKtzPfHiY")
+    PINECONE_API_KEY: str = os.getenv("PINECONE_API_KEY", "")
     PINECONE_INDEX_NAME: str = os.getenv("PINECONE_INDEX_NAME", "syncops-rag")
 
     # Ollama Configuration
