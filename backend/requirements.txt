@@ -1,0 +1,61 @@
+# FastAPI
+fastapi
+uvicorn[standard]
+
+# Request Validation
+pydantic
+python-multipart
+
+# MongoDB
+pymongo
+
+# Redis
+redis
+
+# Pinecone
+pinecone
+
+# Ollama
+ollama
+
+# LangChain
+langchain
+langchain-community
+langchain-core
+langchain-text-splitters
+
+# LangGraph
+langgraph
+
+# Document Processing
+pypdf
+python-docx
+PyMuPDF
+
+# Text Splitting
+tiktoken
+
+# Environment Variables
+python-dotenv
+
+# HTTP Requests
+requests
+
+# Web Scraping
+beautifulsoup4
+
+# Async Support
+aiofiles
+
+# Utilities
+typing-extensions
+
+# Authentication Dependencies
+python-jose[cryptography]
+passlib[bcrypt]
+bcrypt
+
+# Testing
+pytest
+pytest-asyncio
+mongomock
